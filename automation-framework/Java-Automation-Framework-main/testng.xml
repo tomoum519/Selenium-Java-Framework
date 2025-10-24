@@ -1,0 +1,17 @@
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd" >
+<suite name="Smart Retry Test Suite">
+    
+    <!-- Global Smart Retry & Self-Healing Listeners -->
+    <listeners>
+        <listener class-name="Utilities.RetryListener"/>
+        <listener class-name="Utilities.RetryTestListener"/>
+    </listeners>
+    
+    <!-- Chrome Browser Tests -->
+    <test name="Chrome Tests">
+        <classes>
+            <class name="Runner.TestRunner"/>
+        </classes>
+    </test>
+    
+</suite>

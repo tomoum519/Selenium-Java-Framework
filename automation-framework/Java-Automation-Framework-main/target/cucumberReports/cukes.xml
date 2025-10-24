@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<testsuite name="Cucumber" time="5.585" tests="1" skipped="0" failures="0" errors="0" timestamp="2025-10-24T12:12:41.429849300Z">
+<testcase classname="Open Application URL" name="Open the application URL" time="0.196">
+<system-out><![CDATA[
+Given I open the application URL............................................passed
+]]></system-out>
+</testcase>
+</testsuite>

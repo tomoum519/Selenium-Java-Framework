@@ -1,0 +1,38 @@
+<!DOCTYPE suite SYSTEM "http://testng.org/testng-1.0.dtd" >
+<!-- Headless Multi-Browser Suite - For CI/CD environments -->
+<suite name="Headless Multi-Browser Smart Retry Suite" parallel="tests" thread-count="3">
+    
+    <!-- System properties for headless mode -->
+    <parameter name="headless" value="true"/>
+    
+    <!-- Smart Retry & Self-Healing Listeners -->
+    <listeners>
+        <listener class-name="Utilities.RetryListener"/>
+        <listener class-name="Utilities.RetryTestListener"/>
+    </listeners>
+    
+    <!-- Chrome Headless Tests -->
+    <test name="Chrome Headless Tests" parallel="methods" thread-count="2">
+        <parameter name="browser" value="chrome"/>
+        <classes>
+            <class name="Runner.TestRunner"/>
+        </classes>
+    </test>
+    
+    <!-- Firefox Headless Tests -->
+    <test name="Firefox Headless Tests" parallel="methods" thread-count="2">
+        <parameter name="browser" value="firefox"/>
+        <classes>
+            <class name="Runner.TestRunner"/>
+        </classes>
+    </test>
+    
+    <!-- Edge Headless Tests -->
+    <test name="Edge Headless Tests" parallel="methods" thread-count="2">
+        <parameter name="browser" value="edge"/>
+        <classes>
+            <class name="Runner.TestRunner"/>
+        </classes>
+    </test>
+    
+</suite>

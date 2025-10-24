@@ -1,0 +1,29 @@
+[
+  {
+    "executionId": "EXEC_20251024_141241",
+    "timestamp": "2025-10-24 14:12:41",
+    "environment": "unknown",
+    "browser": "chrome",
+    "buildNumber": "local",
+    "branch": "main",
+    "summary": {
+      "totalScenarios": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "retried": 0,
+      "totalExecutionTime": 5587,
+      "passRate": 100.0,
+      "averageExecutionTime": 5587.0
+    },
+    "scenarios": [
+      {
+        "name": "Open the application URL",
+        "status": "PASSED",
+        "duration": 181,
+        "executionCount": 1,
+        "isFlaky": false
+      }
+    ]
+  }
+]

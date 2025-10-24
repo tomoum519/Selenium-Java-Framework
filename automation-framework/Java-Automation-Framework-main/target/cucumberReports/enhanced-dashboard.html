@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Analytics Dashboard</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/date-fns@2.29.3/index.min.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .dashboard-header {
+            text-align: center;
+            margin-bottom: 40px;
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.1);
+        }
+
+        .dashboard-header h1 {
+            font-size: 2.5em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            color: #666;
+            font-size: 1.2em;
+        }
+
+        .timestamp {
+            color: #888;
+            font-size: 0.9em;
+            margin-top: 10px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 30px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.15);
+        }
+
+        .card h3 {
+            color: #333;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            font-size: 1.3em;
+        }
+
+        .card h3 i {
+            margin-right: 10px;
+            color: #667eea;
+        }
+
+        .metric-card {
+            text-align: center;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .metric-number {
+            font-size: 3em;
+            font-weight: bold;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .metric-label {
+            font-size: 1.1em;
+            opacity: 0.9;
+        }
+
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin: 20px 0;
+        }
+
+        .trend-indicator {
+            display: inline-flex;
+            align-items: center;
+            margin-left: 10px;
+            font-size: 0.9em;
+        }
+
+        .trend-up { color: #28a745; }
+        .trend-down { color: #dc3545; }
+        .trend-stable { color: #ffc107; }
+
+        .table-container {
+            overflow-x: auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            margin-top: 30px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            text-align: left;
+            padding: 15px;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8f9fa;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .status-passed { background: #d4edda; color: #155724; }
+        .status-failed { background: #f8d7da; color: #721c24; }
+        .status-warning { background: #fff3cd; color: #856404; }
+
+        .flaky-tests {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .flaky-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .flaky-name {
+            font-weight: 500;
+            flex: 1;
+        }
+
+        .flaky-score {
+            background: #ff6b6b;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 15px;
+            font-size: 0.8em;
+            font-weight: bold;
+        }
+
+        .performance-regression {
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .regression-name {
+            font-weight: 500;
+            margin-bottom: 5px;
+        }
+
+        .regression-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .regression-percentage {
+            color: #dc3545;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+    <div class="dashboard-header">
+        <h1>? Test Analytics Dashboard</h1>
+        <p class="subtitle">Comprehensive Test Execution Analytics & Trends</p>
+        <p class="timestamp">Generated: 2025-10-24 14:12:47</p>
+    </div>
+    <div class="dashboard-grid">
+        <div class="card metric-card">
+            <span class="metric-number">100.0%</span>
+            <span class="metric-label">Current Pass Rate</span>
+        </div>
+        <div class="card metric-card">
+            <span class="metric-number">1</span>
+            <span class="metric-label">Total Scenarios</span>
+        </div>
+        <div class="card metric-card">
+            <span class="metric-number">5.6s</span>
+            <span class="metric-label">Execution Time</span>
+        </div>
+        <div class="card metric-card">
+            <span class="metric-number">0</span>
+            <span class="metric-label">Failed Tests</span>
+        </div>
+    </div>
+    <div class="dashboard-grid">
+        <div class="card">
+            <h3><i class="fas fa-chart-line"></i>Pass Rate Trend</h3>
+            <div class="chart-container">
+                <canvas id="passRateChart"></canvas>
+            </div>
+        </div>
+        <div class="card">
+            <h3><i class="fas fa-clock"></i>Execution Time Trend</h3>
+            <div class="chart-container">
+                <canvas id="executionTimeChart"></canvas>
+            </div>
+        </div>
+    </div>
+    <div class="dashboard-grid">
+        <div class="card">
+            <h3><i class="fas fa-exclamation-triangle"></i>Performance Regressions</h3>
+            <p style="color: #28a745; text-align: center; padding: 20px;">
+                <i class="fas fa-check-circle"></i> No performance regressions detected
+            </p>
+        </div>
+    </div>
+    <div class="dashboard-grid">
+        <div class="card">
+            <h3><i class="fas fa-bug"></i>Flaky Tests Alert</h3>
+            <p style="color: #28a745; text-align: center; padding: 20px;">
+                <i class="fas fa-check-circle"></i> No flaky tests detected
+            </p>
+        </div>
+    </div>
+    <div class="table-container">
+        <h3 style="padding: 20px 20px 0;"><i class="fas fa-history"></i>Recent Executions</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Execution ID</th>
+                    <th>Timestamp</th>
+                    <th>Environment</th>
+                    <th>Browser</th>
+                    <th>Pass Rate</th>
+                    <th>Duration</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>EXEC_20251024_141241</td>
+                    <td>10-24 14:12</td>
+                    <td>unknown</td>
+                    <td>chrome</td>
+                    <td>100.0%</td>
+                    <td>5.6s</td>
+                    <td><span class="status-badge status-passed">PASSED</span></td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const passRateCtx = document.getElementById('passRateChart').getContext('2d');
+            new Chart(passRateCtx, {
+                type: 'line',
+                data: {
+                    labels: ['Exec 1'],
+                    datasets: [{
+                        label: 'Pass Rate (%)',
+                        data: [100.0],
+                        borderColor: '#28a745',
+                        backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true, max: 100 }
+                    }
+                }
+            });
+            const timeCtx = document.getElementById('executionTimeChart').getContext('2d');
+            new Chart(timeCtx, {
+                type: 'bar',
+                data: {
+                    labels: ['Exec 1'],
+                    datasets: [{
+                        label: 'Execution Time (seconds)',
+                        data: [5],
+                        backgroundColor: '#667eea',
+                        borderColor: '#5a6fd8',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        });
+    </script>
+</body></html>

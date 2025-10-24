@@ -1,0 +1,18 @@
+{
+  "passRateTrend": [
+    100.0
+  ],
+  "executionTimeTrend": [
+    5587
+  ],
+  "dailyStats": {
+    "2025-10-24": {
+      "date": "2025-10-24",
+      "totalExecutions": 1,
+      "averagePassRate": 100.0,
+      "totalExecutionTime": 5587
+    }
+  },
+  "flakyTests": [],
+  "performanceRegressions": []
+}
